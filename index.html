@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SurakshaGrid AI: a transformer that protects the village</title>
+<meta name="description" content="SurakshaGrid AI sheds shops, homes and street lights first, and keeps the health centre and water pump running when a village transformer is in trouble.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Hind:wght@400;500;600&family=VT323&family=Yatra+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#060e17; --panel:#0c1a27; --panel2:#102536; --line:#1f3a50; --text:#e8f1f6; --mute:#8aa6b8;
+  --marigold:#ffb224; --ember:#ff6b3d;
+  --led-green:#37e07b; --led-yellow:#ffd23f; --led-red:#ff4d5e; --led-orange:#ff8c2b; --led-blue:#4fa8ff; --led-purple:#b67bff; --led-white:#f2f6ff;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --deva:"Yatra One","Noto Sans Devanagari","Nirmala UI","Mangal",serif;
+  --body:Hind,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --pix:VT323,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+a{color:var(--marigold)}
+:focus-visible{outline:2px solid var(--marigold);outline-offset:3px;border-radius:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px clamp(16px,4vw,40px);background:rgba(6,14,23,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.02em;color:var(--text);text-decoration:none;white-space:nowrap}
+.brand b{font-family:var(--deva);font-weight:400;color:var(--marigold);margin-right:8px;font-size:21px}
+.top nav{display:flex;gap:clamp(10px,2vw,26px);overflow-x:auto}
+.top nav a{color:var(--mute);text-decoration:none;font-weight:500;font-size:15px;white-space:nowrap}
+.top nav a:hover{color:var(--text)}
+
+/* hero */
+.stage{position:relative;width:100%;max-width:1680px;margin:0 auto;background:#030812}
+#scene{display:block;width:100%;aspect-ratio:16/9;height:auto}
+.hero-copy{position:absolute;left:3.6%;top:4%;width:46%}
+.deva{display:block;font-family:var(--deva);font-weight:400;font-size:clamp(48px,8vw,124px);line-height:.98;color:var(--marigold);text-shadow:0 0 10px rgba(255,178,36,.75),0 0 38px rgba(255,107,61,.55);animation:neon 1.7s steps(1,end) .3s both}
+.latin{display:block;font-family:var(--display);font-weight:800;font-size:clamp(26px,3.5vw,54px);letter-spacing:.03em;line-height:1.05;margin-top:2px}
+.lede{margin-top:10px;max-width:44ch;font-size:clamp(15px,1.4vw,20px);color:var(--text);line-height:1.4;text-shadow:0 1px 14px #030812}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+@keyframes neon{0%{opacity:0}8%{opacity:1}12%{opacity:.15}20%{opacity:1}26%{opacity:.3}34%{opacity:.9}40%{opacity:.2}52%,100%{opacity:1}}
+.hud{position:absolute;left:2.4%;right:2.4%;bottom:2%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;padding:10px 16px 14px;background:rgba(6,14,23,.82);border:1px solid var(--line);border-radius:8px;backdrop-filter:blur(6px);overflow:hidden}
+.pill{display:inline-flex;align-items:center;gap:9px;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.04em;white-space:nowrap}
+.pill i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.pill[data-s="0"]{--c:var(--led-green)} .pill[data-s="1"]{--c:var(--led-yellow)} .pill[data-s="2"]{--c:var(--led-red)} .pill[data-s="3"]{--c:var(--led-red)} .pill[data-s="cut"]{--c:var(--mute)}
+.pill[data-s="2"] i{animation:blink .5s steps(1) infinite}
+.pill[data-s="3"] i{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:.2}}
+#caption{font-size:15.5px;line-height:1.4;color:var(--text);min-height:2.8em;display:flex;align-items:center}
+.demo-bar{position:absolute;left:0;bottom:0;height:4px;background:var(--marigold);width:0;transition:width .2s linear}
+
+/* buttons */
+.btn{font:600 16px/1 var(--body);display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:6px;border:1.5px solid var(--marigold);background:transparent;color:var(--marigold);cursor:pointer;text-decoration:none}
+.btn:hover{background:rgba(255,178,36,.12)}
+.btn.primary{background:var(--marigold);color:#1b1204}
+.btn.primary:hover{background:#ffc24f}
+.btn.quiet{border-color:var(--line);color:var(--text)}
+.btn.quiet:hover{background:var(--panel2)}
+.btn[aria-pressed="true"]{background:var(--panel2);border-color:var(--led-red);color:var(--text)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{padding:10px 14px;font-size:14.5px}
+
+/* sections */
+.sec{padding:clamp(48px,6vw,88px) clamp(16px,5vw,64px)}
+.sec.alt{background:linear-gradient(180deg,#081521,#06101a)}
+.in{max-width:1200px;margin:0 auto}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(32px,4.6vw,60px);line-height:1.02;letter-spacing:.01em;max-width:24ch}
+.sub{margin-top:14px;color:var(--mute);max-width:60ch}
+
+/* control room */
+.room{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:36px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:.04em;color:var(--mute)}
+.pb{padding:16px}
+.div{border-top:1px solid var(--line);margin:16px -16px 0;padding:16px 16px 0}
+.oled{position:relative;aspect-ratio:2/1;background:#02070c;border:4px solid #1b2b38;border-radius:6px;overflow:hidden;color:#cfe9ff;box-shadow:inset 0 0 30px rgba(79,168,255,.08)}
+.oled-in{position:absolute;left:0;top:0;width:21ch;transform-origin:0 0;font-family:var(--pix);text-shadow:0 0 6px rgba(160,210,255,.45);white-space:pre}
+.oled .bar{display:flex;justify-content:space-between;background:#cfe9ff;color:#02070c;text-shadow:none;width:21ch}
+#oledText{margin:0;font:inherit}
+.probe{position:absolute;visibility:hidden;white-space:pre;font-family:var(--pix);left:0;top:0}
+.leds{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.led i{display:block;width:20px;height:20px;margin:0 auto 6px;border-radius:50%;background:var(--c);opacity:.2;border:1px solid rgba(255,255,255,.25)}
+.led.on i{opacity:1;box-shadow:0 0 14px 2px var(--c),0 0 3px #fff inset}
+.led b{display:block;font-weight:500;font-size:12.5px;line-height:1.2;color:var(--mute)}
+.led.on b{color:var(--text)}
+.buzz{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14.5px}
+.buzz svg{width:34px;height:34px;flex:none}
+.buzz .arc{opacity:.25}
+.buzz.ring .arc{opacity:1;stroke:var(--marigold);animation:arc .45s steps(2) infinite}
+.buzz.ring svg{color:var(--marigold)}
+.buzz.ring .a2{animation-delay:.15s}
+@keyframes arc{50%{opacity:.25}}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+#log{list-style:none;margin:0;padding:0;max-height:250px;overflow:auto;font-size:14.5px;line-height:1.4}
+#log li{display:grid;grid-template-columns:44px 1fr;gap:8px;padding:6px 0 6px 10px;border-left:3px solid var(--mute);margin-bottom:3px;background:rgba(255,255,255,.015)}
+#log li[data-sev="0"]{border-color:var(--led-green)} #log li[data-sev="1"]{border-color:var(--led-yellow)} #log li[data-sev="2"]{border-color:var(--led-red)}
+#log time{color:var(--mute);font-variant-numeric:tabular-nums}
+.tele{margin:0;padding:12px;background:#050c14;border:1px solid var(--line);border-radius:4px;color:#9fd0ff;font:13px/1.5 ui-monospace,"DejaVu Sans Mono",Consolas,monospace;overflow:auto;max-height:200px;white-space:pre-wrap}
+.cap{font-size:13.5px;color:var(--mute);margin:0 0 8px}
+.srow{display:grid;grid-template-columns:130px 1fr 64px;align-items:center;gap:10px;margin-bottom:6px}
+.srow label{font-size:15px}
+.srow output{text-align:right;font-variant-numeric:tabular-nums;color:var(--text)}
+input[type=range]{width:100%;accent-color:var(--marigold);height:28px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.preset{font:500 14.5px var(--body);padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
+.preset:hover{border-color:var(--marigold)}
+.preset[aria-pressed="true"]{border-color:var(--marigold);color:var(--marigold)}
+.preset:disabled{opacity:.4;cursor:not-allowed}
+.note{font-size:14px;color:var(--marigold);margin:0 0 10px}
+.gauge{margin-bottom:14px}
+.gh{display:flex;justify-content:space-between;font-size:15px;margin-bottom:7px}
+.gh b{font-weight:600;font-variant-numeric:tabular-nums}
+.track{position:relative;height:12px;border-radius:6px}
+.mark{position:absolute;top:-6px;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 10px #fff;transition:left .25s linear}
+.ticks{position:relative;height:18px;margin-top:9px}
+.ticks span{position:absolute;transform:translateX(-50%);font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:4px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* ladder */
+.ladder{list-style:none;margin:40px 0 0;padding:0;display:grid;gap:14px}
+.ladder li{margin-left:calc(var(--i) * clamp(0px,4vw,56px));padding:16px 22px 16px 20px;border-left:6px solid var(--c);background:linear-gradient(90deg,rgba(255,255,255,.04),transparent 70%);display:grid;grid-template-columns:150px 1fr;gap:6px 24px;align-items:baseline}
+.ladder h3{font-family:var(--display);font-weight:800;font-size:32px;line-height:1;color:var(--c);letter-spacing:.03em}
+.ladder p{max-width:62ch}
+.ladder .wait{grid-column:2;color:var(--mute);font-size:14.5px}
+.causes{margin-top:30px;color:var(--mute);max-width:70ch}
+.causes b{color:var(--text);font-weight:600}
+
+/* compare */
+.cmp{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:36px;align-items:center}
+.chart{width:100%;height:auto;display:block;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.chart text{font-family:var(--body);font-size:13px;fill:var(--mute)}
+.chart .ln{fill:none;stroke-width:3.4;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+.chart.pre .ln{stroke-dashoffset:1}
+.chart.draw .ln{animation:dash 2.6s cubic-bezier(.3,.6,.3,1) both}
+.chart.draw .l2{animation-delay:.5s}
+@keyframes dash{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.cmp ul{margin:0;padding:0;list-style:none;display:grid;gap:18px}
+.cmp li b{display:block;font-family:var(--display);font-size:24px;font-weight:800;letter-spacing:.02em;margin-bottom:2px}
+.cmp li p{color:var(--mute)}
+
+/* prototype */
+.proto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);margin-top:36px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13.5px}
+td:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.parts{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.parts li{padding-left:16px;border-left:2px solid var(--line)}
+.parts b{font-weight:600}
+.parts span{color:var(--mute)}
+h3.s{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:.02em;margin-bottom:12px}
+
+/* limits */
+.lim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin-top:36px}
+.lim h3{font-family:var(--display);font-weight:800;font-size:26px;margin-bottom:8px;letter-spacing:.02em}
+.lim p,.lim li{color:var(--mute)}
+.lim ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.sdg{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px}
+.sdg span{padding:7px 12px;border-radius:4px;font-weight:600;font-size:14px;color:#10100a;background:var(--c)}
+footer{padding:36px clamp(16px,5vw,64px) 56px;border-top:1px solid var(--line);color:var(--mute);font-size:14.5px}
+footer p{max-width:70ch;margin:0 auto 0 0}
+
+/* small screens */
+@media (max-width:899px){
+  .stage{display:flex;flex-direction:column}
+  .hero-copy{position:static;width:auto;padding:26px clamp(16px,5vw,40px) 8px;background:#030812;order:-1}
+  .scenewrap{overflow-x:auto;overscroll-behavior-x:contain}
+  #scene{width:920px;max-width:none;margin-top:-185px}
+  .scenewrap::after{content:"Swipe sideways to see the whole village";display:block;position:sticky;left:0;padding:8px 16px;font-size:13px;color:var(--mute);background:#030812;width:100vw}
+  .lede{max-width:40ch}
+  .hud{position:static;grid-template-columns:1fr;margin:0;border-radius:0;border-left:0;border-right:0;gap:8px}
+  .room,.cmp,.proto,.lim{grid-template-columns:1fr}
+  .ladder li{grid-template-columns:1fr;margin-left:0}
+  .ladder .wait{grid-column:1}
+  .srow{grid-template-columns:96px 1fr 56px}
+  .leds{grid-template-columns:repeat(4,1fr);row-gap:12px}
+  .top nav a:nth-child(n+4){display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .deva{animation:none}
+  .pill i,.buzz.ring .arc{animation:none}
+  .chart.draw .ln,.chart.draw .l2{animation:none}
+  .mark{transition:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top"><b>सुरक्षा</b>SurakshaGrid AI</a>
+  <nav aria-label="Sections">
+    <a href="#room">Control room</a><a href="#how">How it decides</a><a href="#why">Why shed</a><a href="#proto">Prototype</a><a href="#limits">Limits</a>
+  </nav>
+</header>
+
+<main>
+<section id="top" aria-label="Animated village">
+  <div class="stage">
+    <div class="scenewrap"><canvas id="scene" role="img" aria-label="Animated night village powered by a pole transformer"></canvas></div>
+    <div class="hero-copy">
+      <h1><span class="deva" lang="hi">सुरक्षा</span><span class="latin">SurakshaGrid AI</span></h1>
+      <p class="lede">When a village transformer is in trouble, it switches off the shops first and keeps the health centre and the water pump running.</p>
+    </div>
+    <div class="hud">
+      <div class="pill" id="statePill" data-s="0"><i></i><span id="stateName">NORMAL</span></div>
+      <p id="caption" aria-live="polite"></p>
+      <div class="acts">
+        <button class="btn primary" id="demoBtn" type="button" data-playing="false"><span>Play the 70-second demo</span></button>
+        <button class="btn quiet" id="soundBtn" type="button" aria-pressed="false"><span>Sound off</span></button>
+      </div>
+      <div class="demo-bar" id="demoBar"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="room" aria-labelledby="roomH">
+  <div class="in">
+    <h2 id="roomH">Break the transformer and watch what it does</h2>
+    <p class="sub">This page runs the same decision rules as the ESP32 sketch from the Wokwi build. Drag a slider, pick a fault, or let the demo drive. The village above reacts.</p>
+    <div class="room">
+      <div class="panel" aria-label="Protection unit">
+        <div class="ph"><span>Protection unit</span><button class="btn quiet sm" id="demoBtn2" type="button">Run demo from the top</button></div>
+        <div class="pb">
+          <div class="oled" id="oled" role="img" aria-label="OLED screen of the unit">
+            <div class="oled-in" id="oledInner"><div class="bar" id="oledBar"></div><pre id="oledText"></pre></div>
+            <span class="probe" id="oledProbe">MMMMMMMMMMMMMMMMMMMMM</span>
+          </div>
+          <div class="div">
+            <div class="leds">
+              <div class="led" data-led="online" style="--c:var(--led-white)"><i></i><b>Online</b></div>
+              <div class="led" data-led="normal" style="--c:var(--led-green)"><i></i><b>Normal</b></div>
+              <div class="led" data-led="warning" style="--c:var(--led-yellow)"><i></i><b>Warning</b></div>
+              <div class="led" data-led="alarm" style="--c:var(--led-red)"><i></i><b>Alarm or trip</b></div>
+              <div class="led" data-led="fan" style="--c:var(--led-orange)"><i></i><b>Fan</b></div>
+              <div class="led" data-led="critical" style="--c:var(--led-blue)"><i></i><b>Critical load</b></div>
+              <div class="led" data-led="noncritical" style="--c:var(--led-purple)"><i></i><b>Non-critical load</b></div>
+            </div>
+          </div>
+          <div class="div buzz" id="buzz">
+            <svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 13h5l7-6v20l-7-6H5z" fill="currentColor" stroke="none"/><path class="arc a1" d="M22 12c2 3 2 7 0 10"/><path class="arc a2" d="M26 8c4 5 4 13 0 18"/></svg>
+            <div>Buzzer: <b id="buzzHz">silent</b><br><span style="font-size:13px">Chirp = warning, double beep = alarm, siren = trip. Turn the sound on to hear it.</span></div>
+          </div>
+          <div class="div btns">
+            <button class="btn sm" id="resetBtn" type="button">Reset / mute</button>
+            <button class="btn quiet sm" id="mainsBtn" type="button" aria-pressed="false" data-lockable><span>Cut the grid power</span></button>
+            <button class="btn quiet sm" id="sensorBtn" type="button" aria-pressed="false" data-lockable><span>Unplug the oil sensor</span></button>
+          </div>
+          <div class="div">
+            <p class="cap">Alert log</p>
+            <ul id="log" aria-live="off"></ul>
+          </div>
+          <div class="div">
+            <p class="cap">What the unit would send to the cloud</p>
+            <pre class="tele" id="tele"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" aria-label="Fault controls and readings">
+        <div class="ph"><span>Make something go wrong</span></div>
+        <div class="pb">
+          <p class="note" id="demoNote" hidden>The demo is driving the readings. Stop it to use the sliders.</p>
+          <div class="chips" role="group" aria-label="Fault presets">
+            <button class="preset" type="button" data-preset="healthy" data-lockable aria-pressed="true">Healthy</button>
+            <button class="preset" type="button" data-preset="hot" data-lockable aria-pressed="false">Hot afternoon</button>
+            <button class="preset" type="button" data-preset="overload" data-lockable aria-pressed="false">Overload</button>
+            <button class="preset" type="button" data-preset="leak" data-lockable aria-pressed="false">Oil leak</button>
+            <button class="preset" type="button" data-preset="phase" data-lockable aria-pressed="false">Phase loss</button>
+          </div>
+          <div style="margin-top:14px">
+            <div class="srow"><label for="sOil">Oil temperature</label><input id="sOil" data-lockable type="range" min="20" max="120" step="1" value="45"><output id="o_oil"></output></div>
+            <div class="srow"><label for="sAmb">Air temperature</label><input id="sAmb" data-lockable type="range" min="15" max="50" step="1" value="30"><output id="o_amb"></output></div>
+            <div class="srow"><label for="sLevel">Oil level</label><input id="sLevel" data-lockable type="range" min="0" max="100" step="1" value="80"><output id="o_level"></output></div>
+            <div class="srow"><label for="sAmps">Load current</label><input id="sAmps" data-lockable type="range" min="0" max="8" step="0.1" value="2.5"><output id="o_amps"></output></div>
+            <div class="srow"><label for="sVr">Phase R voltage</label><input id="sVr" data-lockable type="range" min="0" max="260" step="1" value="230"><output id="o_vr"></output></div>
+            <div class="srow"><label for="sVy">Phase Y voltage</label><input id="sVy" data-lockable type="range" min="0" max="260" step="1" value="230"><output id="o_vy"></output></div>
+            <div class="srow"><label for="sVb">Phase B voltage</label><input id="sVb" data-lockable type="range" min="0" max="260" step="1" value="230"><output id="o_vb"></output></div>
+          </div>
+          <div class="div">
+            <p class="cap">Readings against their limits. Numbers under each bar are the warning, alarm and trip lines.</p>
+            <div class="gauge" id="gOil"><div class="gh"><span>Oil temperature</span><b class="val"></b></div><div class="track"><i class="mark"></i></div><div class="ticks"></div></div>
+            <div class="gauge" id="gRise"><div class="gh"><span>Rise above air temperature</span><b class="val"></b></div><div class="track"><i class="mark"></i></div><div class="ticks"></div></div>
+            <div class="gauge" id="gLevel"><div class="gh"><span>Oil level (low is bad)</span><b class="val"></b></div><div class="track"><i class="mark"></i></div><div class="ticks"></div></div>
+            <div class="gauge" id="gImb"><div class="gh"><span>Voltage imbalance between phases</span><b class="val"></b></div><div class="track"><i class="mark"></i></div><div class="ticks"></div></div>
+            <div class="gauge" id="gLoad"><div class="gh"><span>Load against the 5 A rating (percent)</span><b class="val"></b></div><div class="track"><i class="mark"></i></div><div class="ticks"></div></div>
+            <div class="key"><span><i style="background:rgba(55,224,123,.6)"></i>Fine</span><span><i style="background:rgba(255,210,63,.7)"></i>Warning</span><span><i style="background:rgba(255,140,43,.8)"></i>Alarm</span><span><i style="background:rgba(255,77,94,.9)"></i>Trip</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="how" aria-labelledby="howH">
+  <div class="in">
+    <h2 id="howH">Four states, one rule: protect what people cannot do without</h2>
+    <p class="sub">Each reading is graded on its own. The worst grade sets the state. Every step down the ladder is slower to reverse than the one before.</p>
+    <ol class="ladder">
+      <li style="--c:var(--led-green);--i:0"><h3>NORMAL</h3><p>Every reading sits inside its limit. The green light is on and both feeders are live.</p></li>
+      <li style="--c:var(--led-yellow);--i:1"><h3>WARNING</h3><p>A reading is close to its limit: oil at 70 °C, load above the 5 A rating, a 1% voltage imbalance, or oil level at 40%. One short chirp every 10 seconds. Nothing is switched off.</p></li>
+      <li style="--c:var(--led-red);--i:2"><h3>ALARM</h3><p>A reading is past its alarm line: oil at 80 °C, load at 110%, 2% imbalance, or oil level at 30%. Two beeps, repeating. If this lasts 3 seconds, the non-critical feeder is shed. It comes back after 10 seconds of calm.</p><p class="wait">Needs 3 seconds, so a passing spike does not cut anyone off.</p></li>
+      <li style="--c:var(--led-red);--i:3"><h3>TRIPPED</h3><p>A reading is past its trip line for 3 seconds: oil at 95 °C, load at 130%, 5% imbalance, or oil level at 15%. Both feeders are cut and the siren sounds. It stays off until someone presses reset, the readings are normal, and 30 seconds have passed.</p><p class="wait">The unit never restarts itself after a trip unless that option is switched on in the code.</p></li>
+    </ol>
+    <p class="causes">The unit also says <b>why</b>, in words, on its screen and in every alert: overload, oil leak (low oil with rising heat), low oil level, overheating at normal load, phase imbalance or loss, or a failed oil sensor. A dead oil sensor raises an alarm and starts the fan. It never trips on its own.</p>
+  </div>
+</section>
+
+<section class="sec" id="why" aria-labelledby="whyH">
+  <div class="in">
+    <h2 id="whyH">Same overload, two outcomes</h2>
+    <div class="cmp">
+      <svg class="chart" id="loadChart" viewBox="0 0 760 320" role="img" aria-label="Illustrative chart of transformer load over time. Without protection the load stays above the rating. With SurakshaGrid AI the load drops below the rating after three seconds of alarm and returns after a cooldown.">
+        <line x1="40" y1="280" x2="740" y2="280" stroke="#1f3a50" stroke-width="2"/>
+        <line x1="40" y1="20" x2="40" y2="280" stroke="#1f3a50" stroke-width="2"/>
+        <line x1="40" y1="130" x2="740" y2="130" stroke="#8aa6b8" stroke-width="1.5" stroke-dasharray="6 6"/>
+        <text x="46" y="122">Rated load</text>
+        <text x="46" y="304">Time</text>
+        <text x="14" y="30" transform="rotate(-90 14 30)" style="display:none">Load</text>
+        <rect x="318" y="30" width="2" height="250" fill="#ffb224" opacity=".35"/>
+        <text x="326" y="46" style="fill:#ffb224">3 seconds of alarm, then shed</text>
+        <path class="ln" pathLength="1" d="M40 205 H170 L215 74 H715" stroke="#ff4d5e"/>
+        <path class="ln l2" pathLength="1" d="M40 205 H170 L215 74 H318 L328 248 H540 L584 205 H715" stroke="#ffb224"/>
+        <text x="500" y="62" style="fill:#ff4d5e">Monitor only: overload goes on</text>
+        <text x="338" y="268" style="fill:#ffb224">Only the health centre and pump</text>
+        <text x="548" y="196" style="fill:#ffb224">Restored</text>
+      </svg>
+      <ul>
+        <li><b style="color:var(--led-red)">Monitor only</b><p>A dashboard shows the overload and sends a message. Until someone reaches the transformer, the load stays above its rating and the oil keeps heating.</p></li>
+        <li><b style="color:var(--marigold)">SurakshaGrid AI</b><p>After 3 seconds of alarm it drops the shops, homes and street lights, which takes the load below the rating. The clinic and the water pump never lose power, and the rest returns after a cooldown.</p></li>
+      </ul>
+    </div>
+    <p class="sub" style="margin-top:14px;font-size:14px">Illustrative sketch of the idea, not measured data.</p>
+  </div>
+</section>
+
+<section class="sec alt" id="proto" aria-labelledby="protoH">
+  <div class="in">
+    <h2 id="protoH">What is inside the prototype</h2>
+    <p class="sub">It is built and run in the Wokwi simulator on an ESP32. The sensors that are hard to simulate are potentiometers you can turn by hand.</p>
+    <div class="proto">
+      <div>
+        <h3 class="s">Parts</h3>
+        <ul class="parts">
+          <li><b>ESP32 DevKit C v4</b><br><span>The brain. Reads the sensors, grades them, drives the lights, relay, buzzer and screen.</span></li>
+          <li><b>Two DS18B20 probes</b><br><span>Oil temperature and air temperature.</span></li>
+          <li><b>Five potentiometers</b><br><span>Stand-ins for the oil level sensor, the three phase voltages and the load current. On real hardware the current comes from an ACS712 sensor.</span></li>
+          <li><b>Relay module</b><br><span>Cuts the critical load on a trip. Wired normally closed, so a dead unit does not cut the clinic.</span></li>
+          <li><b>SSD1306 OLED, passive buzzer, seven LEDs</b><br><span>Everything you see and hear in the control room above.</span></li>
+          <li><b>Reset, DEMO and grid-power switches</b><br><span>The DEMO button plays the same 70-second script as this page.</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="s">Pins</h3>
+        <table>
+          <thead><tr><th>Signal</th><th>Part</th><th>Pin</th></tr></thead>
+          <tbody>
+            <tr><td>Oil temperature</td><td>DS18B20</td><td>GPIO 4</td></tr>
+            <tr><td>Air temperature</td><td>DS18B20</td><td>GPIO 16</td></tr>
+            <tr><td>Oil level</td><td>Potentiometer</td><td>GPIO 34</td></tr>
+            <tr><td>Phase R, Y, B</td><td>Potentiometers</td><td>GPIO 35, 32, 33</td></tr>
+            <tr><td>Load current</td><td>Potentiometer</td><td>GPIO 36</td></tr>
+            <tr><td>Critical load relay</td><td>Relay module</td><td>GPIO 17</td></tr>
+            <tr><td>Non-critical load</td><td>Purple LED</td><td>GPIO 5</td></tr>
+            <tr><td>Fan</td><td>Orange LED</td><td>GPIO 27</td></tr>
+            <tr><td>Normal, warning, alarm</td><td>Green, yellow, red</td><td>GPIO 25, 26, 14</td></tr>
+            <tr><td>Online</td><td>White LED</td><td>GPIO 13</td></tr>
+            <tr><td>Buzzer</td><td>Passive buzzer</td><td>GPIO 23</td></tr>
+            <tr><td>Screen</td><td>SSD1306 (SDA, SCL)</td><td>GPIO 21, 22</td></tr>
+            <tr><td>Reset, grid switch, DEMO</td><td>Buttons</td><td>GPIO 18, 19, 15</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="limits" aria-labelledby="limH">
+  <div class="in">
+    <h2 id="limH">What this is, and what it is not</h2>
+    <div class="lim">
+      <div><h3>Rules, not machine learning</h3><p>The grading is a fixed set of rules that anyone can read and check. No model has been trained, because that needs real transformer data. The rules come first so the behaviour is predictable.</p></div>
+      <div><h3>A simulation</h3><p>It runs at low voltage in Wokwi. A real unit needs certified current and voltage sensors, proper relays, and a qualified electrician to wire it anywhere near mains. It has not been tested on a live transformer.</p></div>
+      <div><h3>Next steps</h3><ul><li>Log real readings from one pilot transformer.</li><li>Add GSM or LoRa for villages with no Wi-Fi.</li><li>Train a model on that data and compare it with the rules.</li></ul></div>
+    </div>
+    <div class="sdg" aria-label="Sustainable Development Goals this project supports">
+      <span style="--c:#fcc30b">SDG 7 Affordable and clean energy</span>
+      <span style="--c:#fd6925">SDG 9 Industry, innovation and infrastructure</span>
+      <span style="--c:#fd9d24">SDG 11 Sustainable cities and communities</span>
+      <span style="--c:#d6a14a">SDG 12 Responsible consumption and production</span>
+      <span style="--c:#6fae6a">SDG 13 Climate action</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="in"><p>SurakshaGrid AI is a student prototype by Harsh Srivastava for the 1M1B programme. The simulator on this page follows the same rules as the ESP32 sketch. Nothing here is connected to real electrical equipment.</p></div>
+</footer>
+
+<script>
+/* SurakshaGrid core: the same decision logic as the ESP32 sketch, with no DOM in it. */
+const Core = (() => {
+  const L = {
+    tw: 70, ta: 80, tt: 95,        // oil temperature, deg C
+    rw: 45, ra: 55, rt: 65,        // oil temperature above ambient, K
+    fanOn: 60, fanOff: 55,
+    lw: 40, la: 30, lt: 15,        // oil level, percent (low is bad)
+    iw: 1, ia: 2, it: 5,           // voltage imbalance, percent
+    vLow: 200, vHigh: 255,
+    rated: 5.0,
+    dw: 1.0, da: 1.1, dt: 1.3      // load as a multiple of the rated current
+  };
+  const T = {
+    tripConfirm: 3000, minOff: 30000, minOffDemo: 4000,
+    shedAfter: 3000, shedRestore: 10000, shedRestoreDemo: 5000,
+    siren: 30000, sense: 500
+  };
+  const STATES = ['NORMAL', 'WARNING', 'ALARM', 'TRIPPED'];
+
+  // Demo key-frames: seconds, oil C, ambient C, oil level %, phase R/Y/B volts, load A
+  const KEYS = [
+    [0,  45, 30, 80, 230, 230, 230, 2.5],
+    [4,  45, 30, 80, 230, 230, 230, 2.5],
+    [9,  66, 30, 80, 230, 230, 230, 5.4],
+    [12, 66, 30, 80, 230, 230, 230, 5.4],
+    [16, 84, 30, 80, 230, 230, 230, 5.8],
+    [24, 84, 30, 80, 230, 230, 230, 5.8],
+    [30, 45, 30, 80, 230, 230, 230, 2.5],
+    [38, 45, 30, 80, 230, 230, 230, 2.5],
+    [42, 75, 30, 10, 230, 230, 230, 2.5],
+    [52, 75, 30, 10, 230, 230, 230, 2.5],
+    [55, 45, 30, 80, 230, 230, 230, 2.5],
+    [72, 45, 30, 80, 230, 230, 230, 2.5]
+  ];
+  const DEMO = { end: 72, reset: 56, cutFrom: 62, cutTo: 66 };
+
+  const gradeHigh = (v, w, a, t) => (v >= t ? 3 : v >= a ? 2 : v >= w ? 1 : 0);
+  const gradeLow = (v, w, a, t) => (v <= t ? 3 : v <= a ? 2 : v <= w ? 1 : 0);
+
+  function demoValues(t) {
+    const n = KEYS.length;
+    if (t >= KEYS[n - 1][0]) return KEYS[n - 1].slice(1);
+    for (let i = 1; i < n; i++) {
+      if (t <= KEYS[i][0]) {
+        const a = KEYS[i - 1], b = KEYS[i];
+        const f = (t - a[0]) / (b[0] - a[0]);
+        const out = [];
+        for (let k = 1; k < 8; k++) out.push(a[k] + (b[k] - a[k]) * f);
+        return out;
+      }
+    }
+    return KEYS[0].slice(1);
+  }
+
+  function create() {
+    const c = {
+      inp: { oil: 45, amb: 30, level: 80, vr: 230, vy: 230, vb: 230, amps: 2.5, oilOk: true },
+      r: { oil: 45, amb: 30, level: 80, vr: 230, vy: 230, vb: 230, amps: 2.5, oilOk: true, imb: 0, rise: 15 },
+      sev: { temp: 0, level: 0, imb: 0, load: 0, volt: 0, sensor: 0, worst: 0 },
+      cause: 'OK', state: 0, stateSince: 0,
+      tripArmed: false, tripArmedAt: 0, tripAt: 0, trips: 0, lastTripCause: 'none',
+      ncShed: false, alarmSince: 0, safeSince: 0,
+      fan: false, muted: false, resetLatched: false,
+      switchOn: true, mains: true, powerCutBeepUntil: 0, outageStart: 0, outages: 0, outageSec: 0,
+      demo: false, demoStart: 0, demoResetDone: false,
+      log: [], logSeq: 0
+    };
+
+    const log = (sev, text) => c.log.push({ id: ++c.logSeq, sev, text, demo: c.demo });
+    c.say = log;
+
+    function sample(now) {
+      const r = c.r;
+      if (c.demo) {
+        const v = demoValues((now - c.demoStart) / 1000);
+        r.oil = v[0]; r.amb = v[1]; r.level = v[2]; r.vr = v[3]; r.vy = v[4]; r.vb = v[5]; r.amps = v[6];
+        r.oilOk = true;
+      } else {
+        Object.assign(r, c.inp);
+      }
+      const avg = (r.vr + r.vy + r.vb) / 3;
+      const dev = Math.max(Math.abs(r.vr - avg), Math.abs(r.vy - avg), Math.abs(r.vb - avg));
+      r.imb = avg > 1 ? (100 * dev) / avg : 0;
+      r.rise = r.oilOk ? r.oil - r.amb : 0;
+    }
+
+    function assess() {
+      const r = c.r, s = c.sev;
+      s.temp = r.oilOk ? Math.max(gradeHigh(r.oil, L.tw, L.ta, L.tt), gradeHigh(r.rise, L.rw, L.ra, L.rt)) : 0;
+      s.level = gradeLow(r.level, L.lw, L.la, L.lt);
+      s.imb = gradeHigh(r.imb, L.iw, L.ia, L.it);
+      s.load = gradeHigh(r.amps / L.rated, L.dw, L.da, L.dt);
+      s.volt = 0;
+      for (const v of [r.vr, r.vy, r.vb]) if (v < L.vLow || v > L.vHigh) s.volt = 1;
+      s.sensor = r.oilOk ? 0 : 2;
+      s.worst = Math.max(s.temp, s.level, s.imb, s.load, s.volt, s.sensor);
+
+      if (s.worst === 0) c.cause = 'OK';
+      else if (s.temp >= 2 && s.load >= 2) c.cause = 'Overload: oil hot and load high';
+      else if (s.level >= 2 && s.temp >= 1) c.cause = 'Oil leak: low oil and rising temperature';
+      else if (s.level >= 2) c.cause = 'Low oil level';
+      else if (s.temp >= 2) c.cause = 'Overheating at normal load: check cooling';
+      else if (s.load >= 2) c.cause = 'Overload: load above rating';
+      else if (s.imb >= 2) c.cause = 'Phase imbalance or phase loss';
+      else if (s.sensor >= 2) c.cause = 'Oil temperature sensor fault';
+      else if (s.worst === 1) c.cause = 'Early warning: a reading is near its limit';
+      else c.cause = 'Check readings';
+    }
+
+    function updateState(now) {
+      const resetPressed = c.resetLatched;
+      c.resetLatched = false;
+
+      if (c.state === 3) {
+        const allClear = c.sev.worst === 0;
+        const coolEnough = now - c.tripAt >= (c.demo ? T.minOffDemo : T.minOff);
+        if (resetPressed && allClear && coolEnough) {
+          c.state = 0; c.tripArmed = false;
+          log(2, 'Load reconnected. State NORMAL.');
+        } else if (resetPressed) {
+          log(-1, 'Reset refused: ' + (allClear ? 'minimum off-time not over' : 'readings not normal yet'));
+        }
+        return;
+      }
+
+      if (c.sev.worst >= 3) {
+        if (!c.tripArmed) { c.tripArmed = true; c.tripArmedAt = now; }
+        if (now - c.tripArmedAt >= T.tripConfirm) {
+          c.state = 3; c.tripAt = now; c.lastTripCause = c.cause;
+          if (!c.demo) c.trips++;
+          log(2, 'TRIPPED: load disconnected. Cause: ' + c.cause + (c.demo ? '' : ' (trip #' + c.trips + ')'));
+          return;
+        }
+      } else {
+        c.tripArmed = false;
+      }
+
+      const next = c.sev.worst >= 2 ? 2 : c.sev.worst === 1 ? 1 : 0;
+      if (next !== c.state) {
+        c.state = next;
+        if (next === 0) log(0, 'NORMAL: all readings inside limits');
+        else if (next === 1) log(1, 'WARNING: ' + c.cause);
+        else log(2, 'ALARM: ' + c.cause);
+      }
+    }
+
+    function updateShedding(now) {
+      if (c.state === 3) { c.ncShed = true; c.alarmSince = c.safeSince = 0; return; }
+      if (c.state === 2) {
+        c.safeSince = 0;
+        if (c.alarmSince === 0) c.alarmSince = now;
+        if (!c.ncShed && now - c.alarmSince >= T.shedAfter) {
+          c.ncShed = true;
+          log(2, 'NON-CRITICAL LOAD SHED: ' + c.cause + '. Critical load stays ON.');
+        }
+        return;
+      }
+      c.alarmSince = 0;
+      if (!c.ncShed) return;
+      if (c.state !== 0) { c.safeSince = 0; return; }
+      if (c.safeSince === 0) c.safeSince = now;
+      if (now - c.safeSince >= (c.demo ? T.shedRestoreDemo : T.shedRestore)) {
+        c.ncShed = false; c.safeSince = 0;
+        log(1, 'Non-critical load restored after cooldown.');
+      }
+    }
+
+    function updateFan() {
+      const r = c.r;
+      const force = !r.oilOk || c.state === 2;
+      if (force || (r.oilOk && r.oil >= L.fanOn)) c.fan = true;
+      else if (r.oilOk && r.oil <= L.fanOff) c.fan = false;
+    }
+
+    c.setMains = (v, now) => {
+      if (v === c.mains) return;
+      c.mains = v;
+      if (!v) {
+        c.outageStart = now; c.powerCutBeepUntil = now + 1800;
+        if (!c.demo) c.outages++;
+        log(2, 'POWER CUT: supply lost' + (c.demo ? '' : ' (outage #' + c.outages + ')'));
+      } else {
+        c.powerCutBeepUntil = now + 450;
+        const sec = Math.round((now - c.outageStart) / 1000);
+        if (!c.demo) c.outageSec += sec;
+        log(2, 'POWER RESTORED after ' + sec + ' s' + (c.demo ? '' : ' (outage #' + c.outages + ', total ' + c.outageSec + ' s)'));
+      }
+    };
+
+    c.pressReset = () => {
+      c.resetLatched = true;
+      if (c.state !== 0) c.muted = true;
+    };
+
+    c.demoSeconds = (now) => (now - c.demoStart) / 1000;
+
+    c.demoStart_ = (now) => {
+      c.demo = true; c.demoStart = now; c.demoResetDone = false;
+      c.state = 0; c.tripArmed = false; c.ncShed = false; c.alarmSince = c.safeSince = 0;
+      c.muted = false; c.stateSince = now;
+      log(0, 'Demo started. It runs for about 70 seconds.');
+    };
+    c.clearAll = (now) => {
+      c.state = 0; c.tripArmed = false; c.ncShed = false; c.alarmSince = c.safeSince = 0;
+      c.muted = false; c.stateSince = now;
+    };
+    c.demoStop = () => {
+      if (!c.demo) return;
+      c.demo = false;
+      log(0, 'Demo finished. The controls are yours again.');
+    };
+
+    c.step = (now) => {
+      if (c.demo) {
+        const t = c.demoSeconds(now);
+        if (!c.demoResetDone && t >= DEMO.reset) { c.demoResetDone = true; c.resetLatched = true; }
+        if (t >= DEMO.end) c.demoStop();
+      }
+      const wantMains = c.demo
+        ? !(c.demoSeconds(now) >= DEMO.cutFrom && c.demoSeconds(now) < DEMO.cutTo)
+        : c.switchOn;
+      c.setMains(wantMains, now);
+
+      sample(now);
+      assess();
+      const before = c.state;
+      updateState(now);
+      updateShedding(now);
+      if (c.state !== before) { c.stateSince = now; c.muted = false; }
+      updateFan();
+    };
+
+    // Which buzzer tone (Hz) should play right now? 0 = silence.
+    c.wantedTone = (now) => {
+      if (now < c.powerCutBeepUntil) return Math.floor(now / 150) % 2 ? 1800 : 0;
+      if (c.muted) return 0;
+      if (c.state === 1) return (now - c.stateSince) % 10000 < 150 ? 1000 : 0;
+      if (c.state === 2) {
+        const t = now % 1600;
+        return t < 200 || (t >= 400 && t < 600) ? 2200 : 0;
+      }
+      if (c.state === 3) {
+        if (now - c.tripAt < T.siren) return Math.floor(now / 300) % 2 ? 3000 : 2000;
+        return now % 5000 < 1000 ? 2500 : 0;
+      }
+      return 0;
+    };
+
+    c.telemetry = () => ({
+      tx: 'village-tx-demo-001', state: STATES[c.state],
+      oilC: +c.r.oil.toFixed(1), ambC: +c.r.amb.toFixed(1), riseK: +c.r.rise.toFixed(1),
+      levelPct: Math.round(c.r.level), vR: Math.round(c.r.vr), vY: Math.round(c.r.vy), vB: Math.round(c.r.vb),
+      imbPct: +c.r.imb.toFixed(2), loadA: +c.r.amps.toFixed(2),
+      fan: c.fan ? 1 : 0, criticalOn: c.state === 3 ? 0 : 1, nonCriticalOn: c.ncShed ? 0 : 1,
+      demo: c.demo ? 1 : 0, mains: c.mains ? 1 : 0, trips: c.trips, outages: c.outages,
+      cause: c.cause
+    });
+
+    return c;
+  }
+
+  return { create, L, T, STATES, KEYS, DEMO, demoValues };
+})();
+
+
+</script>
+<script>
+/* Night-village canvas scene. Reads the Core state, draws it. No logic of its own. */
+const Scene = (() => {
+  const W = 1280, H = 720, GY = 590;
+  const C = {
+    blue: '#4fa8ff', purple: '#b67bff', green: '#37e07b', yellow: '#ffd23f', red: '#ff4d5e',
+    orange: '#ff8c2b', marigold: '#ffb224', ember: '#ff6b3d', warm: '#ffd9a0'
+  };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  // ---- wire paths (flattened polylines so pulses can ride on them) ----
+  function flatten(cmds) {
+    const pts = [];
+    let cx = 0, cy = 0;
+    for (const c of cmds) {
+      if (c[0] === 'M') { cx = c[1]; cy = c[2]; pts.push({ x: cx, y: cy, d: 0 }); }
+      else if (c[0] === 'L') { push(c[1], c[2]); cx = c[1]; cy = c[2]; }
+      else if (c[0] === 'Q') {
+        const x0 = cx, y0 = cy;
+        for (let i = 1; i <= 14; i++) {
+          const t = i / 14, u = 1 - t;
+          push(u * u * x0 + 2 * u * t * c[1] + t * t * c[3], u * u * y0 + 2 * u * t * c[2] + t * t * c[4]);
+        }
+        cx = c[3]; cy = c[4];
+      }
+    }
+    function push(x, y) {
+      const p = pts[pts.length - 1];
+      pts.push({ x, y, d: p.d + Math.hypot(x - p.x, y - p.y) });
+    }
+    return pts;
+  }
+  function at(pts, d) {
+    if (d <= 0) return pts[0];
+    for (let i = 1; i < pts.length; i++) {
+      if (d <= pts[i].d) {
+        const a = pts[i - 1], b = pts[i], f = (d - a.d) / (b.d - a.d || 1);
+        return { x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f) };
+      }
+    }
+    return pts[pts.length - 1];
+  }
+  const SWX0 = 400, SWX1 = 432;               // knife switch span
+  const yPurple = 420, yBlue = 446;           // feeder heights at the switch
+  const pathBlue = flatten([
+    ['M', 374, yBlue], ['L', SWX1, yBlue], ['Q', 452, yBlue, 470, 394],
+    ['Q', 585, 408, 700, 394]
+  ]);
+  const pathPurple = flatten([
+    ['M', 374, yPurple], ['L', SWX1, yPurple], ['Q', 452, yPurple, 470, 368],
+    ['Q', 675, 382, 880, 368], ['Q', 975, 380, 1070, 368], ['Q', 1145, 378, 1220, 368]
+  ]);
+  const cutBlue = pathBlue.find(p => p.x >= SWX0).d;
+  const cutPurple = pathPurple.find(p => p.x >= SWX0).d;
+  const pathHV1 = flatten([['M', 22, 332], ['Q', 150, 372, 292, 347]]);
+  const pathHV2 = flatten([['M', 120, 332], ['Q', 250, 366, 368, 347]]);
+
+  const POLES = [470, 700, 880, 1070, 1220];
+  const LAMPS = [745, 895, 1090];
+
+  // windows: group 'crit' (health centre) or 'nc'
+  const windows = [];
+  const win = (x, y, w, h, g, tone) => windows.push({ x, y, w, h, g, tone: tone || 'warm', ph: Math.random() * 6 });
+  // health centre 500-620
+  win(512, 510, 22, 26, 'crit', 'cool'); win(584, 510, 22, 26, 'crit', 'cool'); win(548, 552, 24, 38, 'crit', 'cool');
+  // shops 760-880
+  win(768, 530, 44, 30, 'nc'); win(828, 530, 44, 30, 'nc');
+  // homes
+  for (const hx of [915, 975, 1025]) { win(hx + 10, 548, 12, 14, 'nc'); win(hx + 26, 548, 12, 14, 'nc'); }
+
+  const stars = Array.from({ length: 90 }, () => ({ x: rnd(0, W), y: rnd(0, 430), r: rnd(0.4, 1.4), ph: rnd(0, 6.28), sp: rnd(0.6, 2.2) }));
+  const flies = Array.from({ length: 16 }, () => ({ x: rnd(0, W), y: rnd(600, 700), ph: rnd(0, 6.28), sp: rnd(0.2, 0.6) }));
+
+  let stat = null, statKey = '';
+  const parts = { spark: [], smoke: [], water: [], air: [] };
+
+  function buildStatic(s) {
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(W * s); cv.height = Math.round(H * s);
+    const g = cv.getContext('2d');
+    g.scale(s, s);
+
+    // sky
+    let gr = g.createLinearGradient(0, 0, 0, GY);
+    gr.addColorStop(0, '#030812'); gr.addColorStop(0.5, '#0a2030'); gr.addColorStop(0.8, '#15354a');
+    gr.addColorStop(0.94, '#4a3a38'); gr.addColorStop(1, '#8a4c2e');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // horizon ember
+    gr = g.createRadialGradient(W * 0.55, GY, 10, W * 0.55, GY, 560);
+    gr.addColorStop(0, 'rgba(255,107,61,.26)'); gr.addColorStop(1, 'rgba(255,107,61,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, GY);
+    // moon
+    gr = g.createRadialGradient(1130, 110, 10, 1130, 110, 130);
+    gr.addColorStop(0, 'rgba(255,240,205,.35)'); gr.addColorStop(1, 'rgba(255,240,205,0)');
+    g.fillStyle = gr; g.fillRect(980, 0, 300, 260);
+    g.fillStyle = '#f6ecd2'; g.beginPath(); g.arc(1130, 110, 30, 0, 6.283); g.fill();
+    g.fillStyle = 'rgba(190,170,130,.35)';
+    [[1120, 102, 7], [1140, 122, 5], [1136, 96, 3.5]].forEach(c => { g.beginPath(); g.arc(c[0], c[1], c[2], 0, 6.283); g.fill(); });
+
+    // hills
+    const hill = (base, amp, col, f1, f2, ph) => {
+      g.fillStyle = col; g.beginPath(); g.moveTo(0, H);
+      for (let x = 0; x <= W; x += 16) g.lineTo(x, base - amp * (Math.sin(x * f1 + ph) * 0.6 + Math.sin(x * f2 + ph * 2) * 0.4));
+      g.lineTo(W, H); g.fill();
+    };
+    hill(520, 60, '#0c2230', 0.004, 0.011, 1.2);
+    hill(552, 38, '#0a1a25', 0.006, 0.017, 3.4);
+
+    // ground
+    gr = g.createLinearGradient(0, GY - 6, 0, H);
+    gr.addColorStop(0, '#0b1612'); gr.addColorStop(1, '#04080b');
+    g.fillStyle = gr; g.fillRect(0, GY - 4, W, H - GY + 4);
+    g.fillStyle = '#17140f'; g.fillRect(0, 648, W, 36);
+    g.fillStyle = 'rgba(255,200,120,.22)';
+    for (let x = 10; x < W; x += 70) g.fillRect(x, 665, 34, 3);
+
+    // trees (silhouettes)
+    const tree = (x, h) => {
+      g.fillStyle = '#071218'; g.fillRect(x - 3, GY - h * 0.5, 6, h * 0.5);
+      g.beginPath(); g.ellipse(x, GY - h * 0.65, h * 0.32, h * 0.4, 0, 0, 6.283); g.fill();
+    };
+    [[190, 70], [225, 55], [1108, 60], [1262, 66], [650, 40]].forEach(t => tree(t[0], t[1]));
+
+    // HV tower
+    g.strokeStyle = '#2a4256'; g.lineWidth = 3; g.lineJoin = 'round';
+    const tw = (pts) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
+    tw([[42, GY], [64, 318]]); tw([[100, GY], [78, 318]]); tw([[64, 318], [71, 296], [78, 318]]);
+    g.lineWidth = 1.6;
+    for (let i = 0; i < 9; i++) {
+      const y0 = GY - i * 30, y1 = GY - (i + 1) * 30;
+      const x0l = 42 + (64 - 42) * (i * 30) / (GY - 318), x0r = 100 - (100 - 78) * (i * 30) / (GY - 318);
+      const x1l = 42 + (64 - 42) * ((i + 1) * 30) / (GY - 318), x1r = 100 - (100 - 78) * ((i + 1) * 30) / (GY - 318);
+      tw([[x0l, y0], [x1r, y1]]); tw([[x0r, y0], [x1l, y1]]); tw([[x0l, y0], [x0r, y0]]);
+    }
+    g.lineWidth = 3.5; tw([[18, 332], [124, 332]]); tw([[34, 366], [108, 366]]);
+
+    // poles
+    const pole = (x, top, cross) => {
+      g.fillStyle = '#1b2a33'; g.fillRect(x - 4, top, 8, GY - top);
+      g.fillStyle = '#26394a'; g.fillRect(x - cross / 2, top + 10, cross, 5);
+      g.fillStyle = '#7ea0b4';
+      [-cross / 2 + 4, cross / 2 - 4].forEach(o => g.fillRect(x + o - 2, top + 3, 4, 8));
+    };
+    pole(330, 330, 84);
+    POLES.forEach(x => pole(x, 340, 38));
+
+    // health centre
+    g.fillStyle = '#13242f'; g.fillRect(500, 480, 120, GY - 480);
+    g.fillStyle = '#0d1b24'; g.fillRect(494, 472, 132, 12);
+    g.fillStyle = '#1b3342'; g.fillRect(500, 480, 120, 3);
+
+    // water tower
+    g.strokeStyle = '#243947'; g.lineWidth = 4;
+    tw([[660, GY], [668, 492]]); tw([[700, GY], [692, 492]]); tw([[666, 540], [694, 520]]); tw([[694, 540], [666, 520]]);
+    g.lineWidth = 2; tw([[660, GY - 40], [700, GY - 40]]);
+    g.fillStyle = '#17303f'; g.beginPath(); g.roundRect(646, 440, 68, 54, 8); g.fill();
+    g.fillStyle = '#0d1d27'; g.beginPath(); g.moveTo(646, 442); g.lineTo(680, 420); g.lineTo(714, 442); g.fill();
+    g.fillStyle = '#1b2a33'; g.fillRect(672, GY - 34, 24, 34);   // pump house
+
+    // shops
+    for (const sx of [756, 818]) {
+      g.fillStyle = '#16262f'; g.fillRect(sx, 500, 58, GY - 500);
+      g.fillStyle = '#101d25'; g.fillRect(sx - 3, 494, 64, 8);
+      g.fillStyle = '#2a3a40';   // awning stripes
+      for (let i = 0; i < 6; i++) if (i % 2 === 0) g.fillRect(sx + 4 + i * 8, 510, 8, 12);
+    }
+    // homes
+    for (const hx of [915, 975, 1025]) {
+      g.fillStyle = '#15262f'; g.fillRect(hx, 530, 48, GY - 530);
+      g.fillStyle = '#0d1a22'; g.beginPath(); g.moveTo(hx - 6, 532); g.lineTo(hx + 24, 504); g.lineTo(hx + 54, 532); g.fill();
+      g.fillStyle = '#0a141b'; g.fillRect(hx + 18, 566, 13, 24);
+    }
+    // lamps
+    LAMPS.forEach(x => {
+      g.fillStyle = '#22333f'; g.fillRect(x - 2, 520, 4, GY - 520);
+      g.fillRect(x - 2, 518, 18, 3);
+    });
+    // field + pump house
+    g.strokeStyle = '#102a1c'; g.lineWidth = 3;
+    for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(1120 + i * 6, GY + 4 + i * 8); g.lineTo(1275, GY + 4 + i * 8); g.stroke(); }
+    g.fillStyle = '#16262f'; g.fillRect(1126, 552, 34, 38);
+    g.fillStyle = '#0d1b24'; g.fillRect(1122, 546, 42, 8);
+    g.fillStyle = '#22333f'; g.fillRect(1196, 520, 4, 70); g.fillRect(1190, 516, 16, 5);
+    return cv;
+  }
+
+  // ---- wire drawing helpers ----
+  function strokePts(g, pts, from, to) {
+    g.beginPath();
+    let started = false;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (p.d < from || p.d > to) continue;
+      if (!started) { g.moveTo(p.x, p.y); started = true; } else g.lineTo(p.x, p.y);
+    }
+    g.stroke();
+  }
+  function pulses(g, pts, t, speed, colour, lastD, size) {
+    const total = pts[pts.length - 1].d, gap = 95;
+    const off = (t * speed) % gap;
+    g.fillStyle = colour;
+    for (let d = off; d < total && d < lastD; d += gap) {
+      const p = at(pts, d);
+      g.globalAlpha = 0.9; g.beginPath(); g.arc(p.x, p.y, size, 0, 6.283); g.fill();
+      g.globalAlpha = 0.25; g.beginPath(); g.arc(p.x, p.y, size * 2.6, 0, 6.283); g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+  function glow(g, x, y, r, col, a) {
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalAlpha = a; g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1;
+  }
+
+  // ---- the scene ----
+  function create(canvas) {
+    const g = canvas.getContext('2d');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const v = { litCrit: 0, litNC: 0, fanAng: 0, fanSpd: 0, shake: 0, lastState: 0, intro: reduce ? 1 : 0, introStart: -1, ecg: 0, heat: 0, hv: 0, tankGlow: 0 };
+    let scale = 1, sCss = 1;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(w * H / W * dpr);
+      scale = canvas.width / W; sCss = w / W;
+      stat = buildStatic(scale); statKey = canvas.width + 'x' + canvas.height;
+    }
+
+    function frame(t, dt, c) {
+      if (!stat) resize();
+      if (v.introStart < 0) v.introStart = t;
+      if (!reduce) v.intro = clamp((t - v.introStart) / 3600, 0, 1);
+      const gate = i => reduce ? 1 : clamp(v.intro * 7.2 - i, 0, 1);
+
+      const critOn = c.mains && c.state !== 3 ? 1 : 0;
+      const ncOn = c.mains && c.state !== 3 && !c.ncShed ? 1 : 0;
+      const k = 1 - Math.exp(-dt * 5);
+      v.litCrit += (critOn - v.litCrit) * k;
+      v.litNC += (ncOn - v.litNC) * k;
+      v.hv += ((c.mains ? 1 : 0) - v.hv) * k;
+      v.heat += (clamp((c.r.oil - 40) / 60, 0, 1) - v.heat) * (1 - Math.exp(-dt * 2));
+      const fanTarget = c.fan && c.mains ? 1 : 0;
+      v.fanSpd += (fanTarget - v.fanSpd) * (1 - Math.exp(-dt * 1.6));
+      v.fanAng += v.fanSpd * dt * (reduce ? 3 : 20);
+      if (c.state === 3 && v.lastState !== 3 && !reduce) v.shake = 1;
+      v.lastState = c.state;
+      v.shake = Math.max(0, v.shake - dt * 1.6);
+      v.ecg += dt * 120;
+
+      const gt = gate(0), gc = gate(1) * v.litCrit, gw = gate(2) * v.litCrit,
+        gs = gate(3) * v.litNC, gh = gate(4) * v.litNC, gl = gate(5) * v.litNC, gp = gate(6) * v.litNC;
+      const stCol = c.state === 0 ? C.green : c.state === 1 ? C.yellow : C.red;
+
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, canvas.width, canvas.height);
+      g.setTransform(scale, 0, 0, scale, 0, 0);
+      if (v.shake > 0) g.translate(rnd(-1, 1) * 6 * v.shake, rnd(-1, 1) * 4 * v.shake);
+
+      g.drawImage(stat, 0, 0, W, H);
+
+      // stars
+      for (const s of stars) {
+        g.globalAlpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t / 1000 * s.sp + s.ph)) * (reduce ? 0.8 : 1);
+        g.fillStyle = '#dcebff'; g.fillRect(s.x, s.y, s.r * 1.4, s.r * 1.4);
+      }
+      g.globalAlpha = 1;
+
+      // HV line from the grid
+      g.lineWidth = 2; g.strokeStyle = v.hv > 0.5 ? '#8fb2c6' : '#34495a';
+      strokePts(g, pathHV1, 0, 1e9); strokePts(g, pathHV2, 0, 1e9);
+      if (c.mains) { pulses(g, pathHV1, t / 1000, 90, '#ffe3a8', 1e9, 2.4); pulses(g, pathHV2, t / 1000 + 0.4, 90, '#ffe3a8', 1e9, 2.4); }
+      // grid beacon on tower
+      const hvBlink = c.mains ? 0.6 + 0.4 * Math.sin(t / 700) : (Math.floor(t / 400) % 2 ? 1 : 0.1);
+      glow(g, 71, 292, 22, c.mains ? '#ffb224' : C.red, 0.6 * hvBlink);
+      g.fillStyle = c.mains ? C.marigold : C.red; g.globalAlpha = 0.3 + 0.7 * hvBlink; g.beginPath(); g.arc(71, 296, 3.5, 0, 6.283); g.fill(); g.globalAlpha = 1;
+      g.fillStyle = 'rgba(138,166,184,.8)'; g.font = '600 13px Hind, system-ui, sans-serif';
+      const labels = sCss > 0.55;
+      if (labels) g.fillText('Grid supply', 28, GY + 24);
+
+      // LV wires + pulses
+      const speed = 55 + c.r.amps * 22;
+      const tt = t / 1000;
+      const bOpen = !(c.state !== 3 && c.mains);
+      const pOpen = !(c.state !== 3 && c.mains && !c.ncShed);
+      g.lineWidth = 2.6;
+      // blue feeder
+      g.strokeStyle = C.blue; g.globalAlpha = c.mains ? 1 : 0.35;
+      strokePts(g, pathBlue, 0, bOpen ? cutBlue : 1e9);
+      g.strokeStyle = '#3a4c5a'; g.globalAlpha = 1; if (bOpen) strokePts(g, pathBlue, cutBlue, 1e9);
+      // purple feeder
+      g.strokeStyle = C.purple; g.globalAlpha = c.mains ? 1 : 0.35;
+      strokePts(g, pathPurple, 0, pOpen ? cutPurple : 1e9);
+      g.strokeStyle = '#3a4c5a'; g.globalAlpha = 1; if (pOpen) strokePts(g, pathPurple, cutPurple, 1e9);
+      if (c.mains && gt > 0.8) {
+        pulses(g, pathBlue, tt, speed, '#bfe0ff', bOpen ? cutBlue : 1e9, 2.6);
+        pulses(g, pathPurple, tt + 0.3, speed, '#e3ceff', pOpen ? cutPurple : 1e9, 2.6);
+      }
+      // service drops
+      const drop = (x1, y1, x2, y2, col, on) => {
+        g.lineWidth = 1.6; g.strokeStyle = on > 0.5 ? col : '#3a4c5a'; g.globalAlpha = on > 0.5 ? 0.9 : 1;
+        g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2 + 4, (y1 + y2) / 2, x2, y2); g.stroke(); g.globalAlpha = 1;
+      };
+      drop(560, 402, 560, 474, C.blue, v.litCrit);
+      drop(700, 394, 692, 540, C.blue, v.litCrit);
+      drop(790, 374, 790, 496, C.purple, v.litNC);
+      drop(850, 374, 850, 496, C.purple, v.litNC);
+      drop(950, 374, 940, 506, C.purple, v.litNC);
+      drop(1070, 368, 1142, 546, C.purple, v.litNC);
+      drop(1070, 368, 1198, 518, C.purple, v.litNC);
+
+      // knife switches
+      const sw = (y, open, col, label, above) => {
+        g.lineWidth = 3; g.strokeStyle = open ? '#6b7f8e' : col; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(SWX0, y);
+        if (open) g.lineTo(SWX0 + 22, y - 17); else g.lineTo(SWX1, y);
+        g.stroke();
+        g.fillStyle = '#9fb7c6'; [SWX0, SWX1].forEach(x => { g.beginPath(); g.arc(x, y, 3.6, 0, 6.283); g.fill(); });
+        if (open) { g.fillStyle = C.red; g.font = '700 12px Hind, system-ui, sans-serif'; if (labels) g.fillText('OPEN', SWX0 + 2, y + 18); }
+        if (labels) { g.fillStyle = col; g.font = '600 13px Hind, system-ui, sans-serif'; g.fillText(label, SWX0 - 22, above ? y - 24 : y + 34); }
+        g.lineCap = 'butt';
+      };
+      sw(yPurple, pOpen, C.purple, '', true);
+      sw(yBlue, bOpen, C.blue, '', false);
+      if (labels) {
+        g.font = '600 13px Hind, system-ui, sans-serif';
+        g.fillStyle = C.purple; g.fillText('Non-critical feeder', 500, 352);
+        g.fillStyle = C.blue; g.fillText('Critical feeder', 474, 428);
+      }
+
+      // ---------- transformer ----------
+      const TX = 288, TY = 388, TW = 84, TH = 108;
+      // state halo
+      const haloA = (c.mains ? 0.28 : 0.05) * gt * (c.state === 2 && !reduce ? 0.7 + 0.3 * Math.sin(t / 130) : 1);
+      glow(g, 330, 440, 170, stCol, haloA * (c.state === 3 ? 0.8 + 0.2 * Math.sin(t / 220) : 1));
+      // fins
+      g.fillStyle = '#16293a';
+      for (let i = 0; i < 5; i++) { g.fillRect(TX - 10 - i * 0, TY + 14 + i * 20, 10, 12); g.fillRect(TX + TW, TY + 14 + i * 20, 10, 12); }
+      // tank
+      let gr = g.createLinearGradient(TX, 0, TX + TW, 0);
+      gr.addColorStop(0, '#13222f'); gr.addColorStop(0.5, '#27455a'); gr.addColorStop(1, '#13222f');
+      g.fillStyle = gr; g.beginPath(); g.roundRect(TX, TY, TW, TH, 9); g.fill();
+      // heat tint
+      g.globalAlpha = v.heat * 0.5; g.fillStyle = '#ff5a2a'; g.beginPath(); g.roundRect(TX, TY, TW, TH, 9); g.fill(); g.globalAlpha = 1;
+      g.strokeStyle = 'rgba(180,215,235,.35)'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(TX, TY, TW, TH, 9); g.stroke();
+      g.fillStyle = '#0e1c27'; g.fillRect(TX + 6, TY + 6, TW - 12, 6);
+      // bushings + leads
+      [305, 330, 355].forEach(x => {
+        g.fillStyle = '#dfe8ee'; g.beginPath(); g.moveTo(x - 6, TY); g.lineTo(x - 3, TY - 16); g.lineTo(x + 3, TY - 16); g.lineTo(x + 6, TY); g.fill();
+        g.fillStyle = '#9fb7c6'; g.fillRect(x - 2, TY - 22, 4, 7);
+      });
+      g.strokeStyle = '#8fb2c6'; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(300, 346); g.lineTo(305, TY - 22); g.moveTo(362, 346); g.lineTo(355, TY - 22); g.stroke();
+      // dial gauge
+      const dx = 308, dy = TY + 34;
+      g.fillStyle = '#05101a'; g.beginPath(); g.arc(dx, dy, 15, 0, 6.283); g.fill();
+      g.strokeStyle = '#4b6577'; g.lineWidth = 2; g.stroke();
+      const arcs = [[20, 70, C.green], [70, 80, C.yellow], [80, 120, C.red]];
+      const ang = tv => -2.35 + (clamp(tv, 20, 120) - 20) / 100 * 4.7;
+      arcs.forEach(a => { g.strokeStyle = a[2]; g.lineWidth = 2.5; g.beginPath(); g.arc(dx, dy, 11, ang(a[0]) - Math.PI / 2 * 0, ang(a[1])); g.stroke(); });
+      const na = c.r.oilOk ? ang(c.r.oil) : -2.35;
+      g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(dx, dy); g.lineTo(dx + Math.cos(na) * 12, dy + Math.sin(na) * 12); g.stroke();
+      // sight glass with oil level
+      const gx = 342, gy = TY + 22, gw2 = 14, gh2 = 70;
+      g.fillStyle = '#04101a'; g.fillRect(gx, gy, gw2, gh2);
+      const lv = clamp(c.r.level / 100, 0, 1);
+      const oilCol = c.r.level <= 30 ? C.red : c.r.level <= 40 ? C.yellow : C.marigold;
+      g.fillStyle = oilCol; g.globalAlpha = 0.9; g.fillRect(gx, gy + gh2 * (1 - lv), gw2, gh2 * lv); g.globalAlpha = 1;
+      g.strokeStyle = '#a8c2d2'; g.lineWidth = 1.4; g.strokeRect(gx, gy, gw2, gh2);
+      g.fillStyle = 'rgba(232,241,246,.55)'; g.font = '600 10px Hind, system-ui, sans-serif';
+      if (labels) { g.fillText('Oil', gx - 1, gy + gh2 + 12); g.fillText('Temp', dx - 13, dy + 28); }
+      // heat shimmer
+      if (!reduce && v.heat > 0.35 && c.mains) {
+        g.lineWidth = 2; g.strokeStyle = 'rgba(255,170,110,' + (0.15 + v.heat * 0.2) + ')';
+        for (let i = 0; i < 3; i++) {
+          g.beginPath();
+          for (let y = 0; y < 48; y += 4) { const x = 310 + i * 20 + Math.sin(y * 0.3 + t / 220 + i) * 5; y ? g.lineTo(x, TY - 28 - y) : g.moveTo(x, TY - 28); }
+          g.stroke();
+        }
+      }
+      // fan on the left side
+      const fx = 250, fy = 446;
+      g.fillStyle = '#1d3344'; g.fillRect(fx + 8, fy - 3, 30, 6);
+      g.strokeStyle = '#6a8799'; g.lineWidth = 2.5; g.beginPath(); g.arc(fx, fy, 28, 0, 6.283); g.stroke();
+      g.fillStyle = 'rgba(4,16,26,.75)'; g.beginPath(); g.arc(fx, fy, 27, 0, 6.283); g.fill();
+      g.save(); g.translate(fx, fy); g.rotate(v.fanAng);
+      g.fillStyle = v.fanSpd > 0.05 ? '#ffb070' : '#6f8696';
+      for (let i = 0; i < 4; i++) {
+        g.rotate(Math.PI / 2);
+        g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(4, -8, 14, -26, 4, -26); g.bezierCurveTo(-6, -25, -8, -10, 0, 0); g.fill();
+      }
+      g.restore();
+      g.fillStyle = '#c4d5df'; g.beginPath(); g.arc(fx, fy, 4.5, 0, 6.283); g.fill();
+      if (v.fanSpd > 0.3 && !reduce) {   // airflow streaks
+        g.strokeStyle = 'rgba(255,200,150,' + 0.3 * v.fanSpd + ')'; g.lineWidth = 1.5;
+        for (let i = 0; i < 3; i++) {
+          const o = ((t / 500 + i / 3) % 1);
+          g.beginPath(); g.moveTo(fx - 32 - o * 34, fy - 12 + i * 12); g.lineTo(fx - 44 - o * 34, fy - 12 + i * 12); g.stroke();
+        }
+      }
+      if (labels) { g.fillStyle = 'rgba(232,241,246,.75)'; g.font = '600 13px Hind, system-ui, sans-serif'; g.fillText('Cooling fan', fx - 36, fy + 48); g.fillText('Pole transformer', TX - 4, TY + TH + 22); }
+      // beacon
+      const bOn = c.state === 3 ? (Math.floor(t / 250) % 2) : c.state === 2 ? (Math.floor(t / 400) % 2) : 1;
+      const bc = c.mains ? stCol : '#33414c';
+      glow(g, 330, 322, 30, bc, (bOn ? 0.9 : 0.15) * (c.mains ? 1 : 0));
+      g.fillStyle = bc; g.globalAlpha = bOn ? 1 : 0.35; g.beginPath(); g.arc(330, 324, 6, 0, 6.283); g.fill(); g.globalAlpha = 1;
+
+      // ---------- loads ----------
+      const warmGlow = (x, y, r, a) => { g.globalCompositeOperation = 'lighter'; glow(g, x, y, r, 'rgba(255,190,110,1)', a); g.globalCompositeOperation = 'source-over'; };
+      // windows
+      for (const w of windows) {
+        const on = (w.g === 'crit' ? gc : (w.g === 'nc' && w.x > 760 && w.x < 880 ? gs : gh));
+        if (on < 0.02) continue;
+        const flick = reduce ? 1 : 0.9 + 0.1 * Math.sin(t / 380 + w.ph);
+        const col = w.tone === 'cool' ? '#dff3ff' : '#ffd08a';
+        g.globalAlpha = on * flick; g.fillStyle = col; g.fillRect(w.x, w.y, w.w, w.h);
+        g.globalAlpha = on * 0.35; g.globalCompositeOperation = 'lighter'; glow(g, w.x + w.w / 2, w.y + w.h / 2, w.w * 1.8, col, 1); g.globalCompositeOperation = 'source-over';
+        g.globalAlpha = 1;
+      }
+      // health centre extras: sign, ECG
+      if (gc > 0.02) {
+        g.globalAlpha = gc;
+        g.fillStyle = '#ff3b4d'; g.fillRect(552, 448, 16, 5 + 18); g.fillRect(546, 454, 28, 6 + 6);
+        g.globalCompositeOperation = 'lighter'; glow(g, 560, 462, 46, '#ff3b4d', 0.55 * gc); g.globalCompositeOperation = 'source-over';
+        g.globalAlpha = gc;
+        // monitor
+        g.fillStyle = '#031a10'; g.fillRect(512, 546, 0, 0);
+        g.save(); g.beginPath(); g.rect(512, 510, 22, 26); g.clip();
+        g.strokeStyle = '#37e07b'; g.lineWidth = 1.6; g.beginPath();
+        for (let x = 0; x <= 22; x += 1) {
+          const ph = ((x + v.ecg * 0.35) % 22) / 22;
+          const y = 523 + (ph > 0.42 && ph < 0.47 ? -9 : ph >= 0.47 && ph < 0.52 ? 7 : ph > 0.7 && ph < 0.78 ? -3 : 0);
+          x ? g.lineTo(512 + x, y) : g.moveTo(512 + x, y);
+        }
+        g.stroke(); g.restore();
+        g.globalAlpha = 1;
+        if (labels) { g.fillStyle = 'rgba(232,241,246,.8)'; g.font = '600 13px Hind, system-ui, sans-serif'; g.fillText('Health centre', 512, GY + 24); }
+      } else if (labels) { g.fillStyle = 'rgba(138,166,184,.7)'; g.font = '600 13px Hind, system-ui, sans-serif'; g.fillText('Health centre', 512, GY + 24); }
+
+      // water tower
+      if (gw > 0.02) {
+        g.save(); g.beginPath(); g.roundRect(646, 440, 68, 54, 8); g.clip();
+        g.globalAlpha = gw * 0.8; g.fillStyle = '#2f8fd8';
+        g.beginPath(); g.moveTo(646, 494);
+        for (let x = 646; x <= 714; x += 4) g.lineTo(x, 466 + Math.sin(x * 0.18 + t / 300) * 2.5);
+        g.lineTo(714, 494); g.fill(); g.restore(); g.globalAlpha = 1;
+        // pump stream
+        g.fillStyle = '#9ad3ff'; g.globalAlpha = gw;
+        for (let i = 0; i < 6; i++) { const f = ((t / 700) + i / 6) % 1; g.fillRect(683 + Math.sin(i) * 2, 492 + f * 94, 2.4, 6); }
+        g.fillStyle = '#ffd08a'; g.fillRect(678, GY - 24, 12, 10);
+        g.globalAlpha = 1;
+      }
+      if (labels) { g.fillStyle = gw > 0.1 ? 'rgba(232,241,246,.8)' : 'rgba(138,166,184,.7)'; g.font = '600 13px Hind, system-ui, sans-serif'; g.fillText('Water pump', 640, GY + 24); }
+
+      // shops: neon signs
+      if (gs > 0.02) {
+        const flick = reduce ? 1 : (Math.sin(t / 90) > -0.96 ? 1 : 0.3);
+        g.font = '700 15px "Big Shoulders Display", Impact, sans-serif'; g.textAlign = 'center';
+        g.globalAlpha = gs * flick; g.fillStyle = '#ffb224'; g.fillText('KIRANA', 785, 489);
+        g.globalAlpha = gs * (reduce ? 1 : (Math.sin(t / 310) > -0.9 ? 1 : 0.35)); g.fillStyle = '#ff6fb0'; g.fillText('CHAI', 847, 489);
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = gs * 0.5; glow(g, 785, 484, 40, '#ffb224', 1); glow(g, 847, 484, 38, '#ff6fb0', 1);
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.textAlign = 'left';
+      }
+      // homes: string lights
+      if (gh > 0.02) {
+        const cols = ['#ffb224', '#ff6fb0', '#6fe0ff', '#9dff7a'];
+        for (const hx of [915, 975, 1025]) {
+          for (let i = 0; i < 7; i++) {
+            const px = hx - 4 + i * 8.5, py = 534 - (i < 4 ? i * 6.5 : (6 - i) * 6.5) + 4;
+            const tw2 = reduce ? 1 : 0.55 + 0.45 * Math.sin(t / 260 + i * 1.7 + hx);
+            g.globalAlpha = gh * tw2; g.fillStyle = cols[(i + hx) % 4]; g.beginPath(); g.arc(px, py, 2.3, 0, 6.283); g.fill();
+          }
+        }
+        g.globalAlpha = 1;
+      }
+      // street lights
+      LAMPS.forEach((x, i) => {
+        if (gl < 0.02) return;
+        g.globalCompositeOperation = 'lighter';
+        const cone = g.createLinearGradient(0, 521, 0, GY + 20);
+        cone.addColorStop(0, 'rgba(255,210,140,.5)'); cone.addColorStop(1, 'rgba(255,210,140,0)');
+        g.globalAlpha = gl * 0.9; g.fillStyle = cone;
+        g.beginPath(); g.moveTo(x + 12, 522); g.lineTo(x - 22, GY + 22); g.lineTo(x + 52, GY + 22); g.fill();
+        glow(g, x + 13, 522, 34, '#ffd08a', 0.9 * gl);
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+        g.fillStyle = '#fff2cf'; g.beginPath(); g.arc(x + 13, 522, 3.4, 0, 6.283); g.fill();
+      });
+      // pump house + sprinkler
+      if (gp > 0.02) {
+        g.globalAlpha = gp; g.fillStyle = '#ffd08a'; g.fillRect(1134, 562, 10, 12); g.globalAlpha = 1;
+        if (!reduce && Math.random() < 0.9 && parts.water.length < 90) {
+          for (let i = 0; i < 2; i++) {
+            const a = rnd(-2.5, -0.5);
+            parts.water.push({ x: 1198, y: 516, vx: Math.cos(a) * rnd(60, 110) + 40, vy: Math.sin(a) * rnd(70, 120), life: 1 });
+          }
+        }
+      }
+      if (labels) {
+        g.font = '600 13px Hind, system-ui, sans-serif';
+        g.fillStyle = gs > 0.1 ? 'rgba(232,241,246,.8)' : 'rgba(138,166,184,.7)'; g.fillText('Shops', 790, GY + 24);
+        g.fillStyle = gh > 0.1 ? 'rgba(232,241,246,.8)' : 'rgba(138,166,184,.7)'; g.fillText('Homes', 960, GY + 24);
+        g.fillStyle = gp > 0.1 ? 'rgba(232,241,246,.8)' : 'rgba(138,166,184,.7)'; g.fillText('Irrigation pump', 1130, GY + 24);
+      }
+
+      // fireflies
+      if (!reduce) {
+        g.fillStyle = '#d6ff8a';
+        for (const f of flies) {
+          const a = 0.2 + 0.8 * Math.max(0, Math.sin(t / 1000 * f.sp * 3 + f.ph));
+          g.globalAlpha = a * 0.8; g.beginPath(); g.arc(f.x + Math.sin(t / 1900 + f.ph) * 22, f.y + Math.cos(t / 1500 + f.ph) * 10, 1.8, 0, 6.283); g.fill();
+        }
+        g.globalAlpha = 1;
+      }
+
+      // ---------- particles ----------
+      if (!reduce) {
+        if (c.state === 2 && c.mains && Math.random() < 0.55) {
+          for (let i = 0; i < 3; i++) parts.spark.push({ x: rnd(300, 360), y: TY - 20, vx: rnd(-90, 90), vy: rnd(-150, -40), life: 1 });
+        }
+        if (c.state === 3 && Math.random() < 0.35) parts.smoke.push({ x: rnd(300, 360), y: TY - 10, vx: rnd(-6, 14), vy: rnd(-40, -22), r: rnd(6, 11), life: 1 });
+      }
+      g.globalCompositeOperation = 'lighter';
+      for (let i = parts.spark.length - 1; i >= 0; i--) {
+        const p = parts.spark[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 380 * dt; p.life -= dt * 1.8;
+        if (p.life <= 0) { parts.spark.splice(i, 1); continue; }
+        g.globalAlpha = p.life; g.fillStyle = '#ffb35a'; g.fillRect(p.x, p.y, 2.4, 2.4);
+      }
+      g.globalCompositeOperation = 'source-over';
+      for (let i = parts.smoke.length - 1; i >= 0; i--) {
+        const p = parts.smoke[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.r += dt * 9; p.life -= dt * 0.28;
+        if (p.life <= 0) { parts.smoke.splice(i, 1); continue; }
+        g.globalAlpha = p.life * 0.35; g.fillStyle = '#6c7a84'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.283); g.fill();
+      }
+      for (let i = parts.water.length - 1; i >= 0; i--) {
+        const p = parts.water[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt * 0.9;
+        if (p.life <= 0 || p.y > GY + 26) { parts.water.splice(i, 1); continue; }
+        g.globalAlpha = Math.min(1, p.life * 1.5) * gp; g.fillStyle = '#9ad3ff'; g.fillRect(p.x, p.y, 2, 3);
+      }
+      g.globalAlpha = 1;
+
+      // power-cut dim
+      if (!c.mains) { g.fillStyle = 'rgba(2,6,12,.38)'; g.fillRect(0, 0, W, H); }
+      // intro scanline: the grid energising
+      if (!reduce && v.intro < 1) {
+        const x = v.intro * W * 1.1;
+        const sg = g.createLinearGradient(x - 90, 0, x, 0);
+        sg.addColorStop(0, 'rgba(255,178,36,0)'); sg.addColorStop(1, 'rgba(255,178,36,.22)');
+        g.fillStyle = sg; g.fillRect(x - 90, 0, 90, H);
+      }
+    }
+
+    return { resize, frame, reduce };
+  }
+  return { create, W, H };
+})();
+
+</script>
+<script>
+/* Page behaviour: wires Core + Scene to the controls, the OLED mock, the LEDs, the log and the sound. */
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const core = Core.create();
+  const now = () => performance.now();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SNAME = ['NORMAL', 'WARNING', 'ALARM', 'TRIPPED'];
+
+  // ---------- core clock ----------
+  core.step(now());
+  setInterval(() => core.step(now()), 100);
+
+  // ---------- scene ----------
+  const canvas = $('#scene');
+  const scene = Scene.create(canvas);
+  let visible = true, last = now();
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: 0 }).observe(canvas);
+  new ResizeObserver(() => scene.resize()).observe(canvas);
+  function loop() {
+    const t = now(), dt = Math.min(0.08, (t - last) / 1000);
+    last = t;
+    if (visible && !document.hidden) scene.frame(t, dt, core);
+    if (reduce) setTimeout(() => requestAnimationFrame(loop), 100); else requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // ---------- sound ----------
+  const snd = { ctx: null, osc: null, gain: null, on: false, freq: 0 };
+  function soundToggle() {
+    try {
+      if (!snd.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        snd.ctx = new AC();
+        snd.osc = snd.ctx.createOscillator(); snd.gain = snd.ctx.createGain();
+        snd.osc.type = 'square'; snd.gain.gain.value = 0;
+        snd.osc.connect(snd.gain).connect(snd.ctx.destination); snd.osc.start();
+      }
+      if (snd.ctx.state === 'suspended') snd.ctx.resume();
+      snd.on = !snd.on;
+    } catch (e) { snd.on = false; }
+    const b = $('#soundBtn');
+    b.setAttribute('aria-pressed', String(snd.on));
+    b.querySelector('span').textContent = snd.on ? 'Sound on' : 'Sound off';
+    if (!snd.on && snd.gain) snd.gain.gain.value = 0;
+  }
+  $('#soundBtn').addEventListener('click', soundToggle);
+  function tick() {
+    const f = core.wantedTone(now());
+    if (f !== snd.freq) {
+      snd.freq = f;
+      const b = $('#buzz');
+      b.classList.toggle('ring', f > 0);
+      $('#buzzHz').textContent = f > 0 ? (f / 1000).toFixed(1) + ' kHz' : 'silent';
+      if (snd.on && snd.osc) {
+        try { if (f > 0) snd.osc.frequency.setValueAtTime(f, snd.ctx.currentTime); snd.gain.gain.setTargetAtTime(f > 0 ? 0.045 : 0, snd.ctx.currentTime, 0.005); } catch (e) { /* audio is optional */ }
+      }
+    }
+  }
+  setInterval(tick, 20);
+
+  // ---------- OLED ----------
+  const fit = () => {
+    const box = $('#oled'), inner = $('#oledInner'), probe = $('#oledProbe');
+    const h = box.clientHeight / 8;
+    inner.style.fontSize = (h * 0.98) + 'px';
+    inner.style.lineHeight = h + 'px';
+    probe.style.fontSize = (h * 0.98) + 'px';
+    const w = probe.getBoundingClientRect().width;
+    inner.style.transform = 'scaleX(' + (box.clientWidth / w).toFixed(4) + ')';
+  };
+  new ResizeObserver(fit).observe($('#oled'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  const pad = s => s.length > 21 ? s.slice(0, 21) : s;
+  function wrap(s) {
+    const lines = []; let cur = '';
+    for (const w of s.split(' ')) {
+      if ((cur + ' ' + w).trim().length > 21) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim();
+    }
+    lines.push(cur); return lines;
+  }
+  function drawOled() {
+    const c = core, r = c.r;
+    const state = c.mains ? SNAME[c.state] : 'POWER CUT';
+    const tag = c.demo ? 'DEMO' : c.muted ? 'MUTE' : c.mains ? 'NET' : '--';
+    const crit = c.state === 3 ? 'CUT' : 'ON';
+    const nc = c.state === 3 ? 'CUT' : c.ncShed ? 'SHED' : 'ON';
+    const cause = wrap(c.cause === 'OK' ? 'All readings normal' : c.cause);
+    $('#oledBar').innerHTML = '<span>' + state + '</span><span>' + (c.fan ? 'FAN' : '') + '</span><span>' + tag + '</span>';
+    const rows = [
+      pad('Oil ' + (r.oilOk ? r.oil.toFixed(1) + 'C' : '---') + ' Amb ' + r.amb.toFixed(1) + 'C'),
+      pad('Level ' + Math.round(r.level) + '% Load ' + r.amps.toFixed(1) + 'A'),
+      pad('V ' + Math.round(r.vr) + '/' + Math.round(r.vy) + '/' + Math.round(r.vb) + ' ' + r.imb.toFixed(1) + '%'),
+      pad('Crit:' + crit + ' NC:' + nc),
+      pad(cause[0] || ''), pad(cause[1] || '')
+    ];
+    $('#oledText').textContent = rows.join('\n');
+  }
+
+  // ---------- LEDs ----------
+  const leds = {};
+  $$('[data-led]').forEach(e => { leds[e.dataset.led] = e; });
+  function drawLeds() {
+    const c = core, t = now();
+    const slow = Math.floor(t / 600) % 2 === 0, fast = Math.floor(t / 150) % 2 === 0;
+    let g = c.state === 0, y = c.state === 1, r = c.state === 2 ? fast : c.state === 3;
+    if (!c.mains) { g = y = r = slow; }
+    const set = (k, on) => { const e = leds[k]; if (!e) return; e.classList.toggle('on', !!on); e.setAttribute('aria-label', e.textContent.trim() + (on ? ' on' : ' off')); e.setAttribute('role', 'img'); };
+    set('online', true); set('normal', g); set('warning', y); set('alarm', r);
+    set('fan', c.fan); set('critical', c.state !== 3); set('noncritical', c.state !== 3 && !c.ncShed);
+  }
+
+  // ---------- state pill, hud, captions ----------
+  const CAPS = [
+    [0, 8, 'Normal evening. Everything is on and every reading sits inside its limit.'],
+    [8, 13, 'Load climbs past the 5 A rating and the oil warms up. The fan starts and the unit chirps a warning.'],
+    [13, 16, 'Alarm. Two beeps, over and over. The unit waits 3 seconds to be sure this is not a blip.'],
+    [16, 25, 'Shops, homes and street lights are shed. The health centre and the water pump stay on while the transformer cools.'],
+    [25, 32, 'Load and heat are back in range. The unit waits out a short cooldown before bringing the village back.'],
+    [32, 40, 'Non-critical load restored. Everything is on again.'],
+    [40, 45, 'The oil level is falling while the oil heats up: the pattern of a leak. Shedding starts first.'],
+    [45, 56, 'Trip. Both feeders are cut and the siren sounds. A leaking transformer can be destroyed if it keeps running. It stays off until someone resets it.'],
+    [56, 62, 'Readings are normal and someone presses reset. Power is back.'],
+    [62, 66, 'The grid supply fails. The unit logs the outage and beeps.'],
+    [66, 72, 'Supply returns. The demo ends and the controls are yours.']
+  ];
+  const DEF_CAP = 'Press play to watch one 70-second evening: overload, shedding, an oil leak, a trip and a power cut.';
+  let capText = '';
+  function drawHud() {
+    const c = core;
+    const st = c.mains ? SNAME[c.state] : 'POWER CUT';
+    const pill = $('#statePill');
+    pill.dataset.s = c.mains ? c.state : 'cut';
+    $('#stateName').textContent = st;
+    let cap = DEF_CAP;
+    if (c.demo) {
+      const s = c.demoSeconds(now());
+      const f = CAPS.find(x => s >= x[0] && s < x[1]);
+      cap = f ? f[2] : CAPS[CAPS.length - 1][2];
+      $('#demoBar').style.width = Math.min(100, s / Core.DEMO.end * 100) + '%';
+    } else {
+      $('#demoBar').style.width = '0%';
+      cap = c.state === 0 && c.mains ? DEF_CAP : (c.mains ? c.cause + '.' : 'Grid supply lost.');
+      if (c.ncShed && c.state !== 3) cap = 'Shops, homes and street lights are shed. Health centre and water pump stay on.';
+      if (c.state === 3) cap = 'Tripped: ' + c.lastTripCause + '. Both feeders are cut until someone presses reset.';
+    }
+    if (cap !== capText) { capText = cap; $('#caption').textContent = cap; }
+    canvas.setAttribute('aria-label', 'Animated night village. Transformer state: ' + st + '. Critical feeder ' + (c.state === 3 || !c.mains ? 'off' : 'on') + ', non-critical feeder ' + (c.state === 3 || c.ncShed || !c.mains ? 'off' : 'on') + '.');
+    const playing = c.demo;
+    const pb = $('#demoBtn');
+    if (pb.dataset.playing !== String(playing)) {
+      pb.dataset.playing = String(playing);
+      pb.querySelector('span').textContent = playing ? 'Stop the demo' : 'Play the 70-second demo';
+    }
+  }
+
+  // ---------- controls ----------
+  const sl = {
+    oil: $('#sOil'), amb: $('#sAmb'), level: $('#sLevel'), amps: $('#sAmps'), vr: $('#sVr'), vy: $('#sVy'), vb: $('#sVb')
+  };
+  const slOut = {
+    oil: v => v.toFixed(0) + ' °C', amb: v => v.toFixed(0) + ' °C', level: v => v.toFixed(0) + ' %',
+    amps: v => v.toFixed(1) + ' A', vr: v => v.toFixed(0) + ' V', vy: v => v.toFixed(0) + ' V', vb: v => v.toFixed(0) + ' V'
+  };
+  Object.entries(sl).forEach(([k, el]) => {
+    el.addEventListener('input', () => { core.inp[k] = parseFloat(el.value); });
+  });
+  const PRESETS = {
+    healthy: { oil: 45, amb: 30, level: 80, vr: 230, vy: 230, vb: 230, amps: 2.5 },
+    hot: { oil: 72, amb: 40, level: 80, vr: 230, vy: 230, vb: 230, amps: 4.5 },
+    overload: { oil: 85, amb: 32, level: 80, vr: 226, vy: 226, vb: 226, amps: 6.2 },
+    leak: { oil: 75, amb: 30, level: 12, vr: 230, vy: 230, vb: 230, amps: 2.5 },
+    phase: { oil: 45, amb: 30, level: 80, vr: 230, vy: 230, vb: 0, amps: 2.5 }
+  };
+  function applyPreset(name) {
+    const p = PRESETS[name]; if (!p || core.demo) return;
+    Object.assign(core.inp, p);
+    Object.entries(sl).forEach(([k, el]) => { el.value = core.inp[k]; });
+    $$('.preset').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === name)));
+  }
+  $$('.preset').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  Object.values(sl).forEach(el => el.addEventListener('input', () => $$('.preset').forEach(b => b.setAttribute('aria-pressed', 'false'))));
+
+  $('#resetBtn').addEventListener('click', () => core.pressReset());
+  $('#mainsBtn').addEventListener('click', e => {
+    core.switchOn = !core.switchOn;
+    e.currentTarget.setAttribute('aria-pressed', String(!core.switchOn));
+    e.currentTarget.querySelector('span').textContent = core.switchOn ? 'Cut the grid power' : 'Restore grid power';
+  });
+  $('#sensorBtn').addEventListener('click', e => {
+    core.inp.oilOk = !core.inp.oilOk;
+    e.currentTarget.setAttribute('aria-pressed', String(!core.inp.oilOk));
+    e.currentTarget.querySelector('span').textContent = core.inp.oilOk ? 'Unplug the oil sensor' : 'Plug the oil sensor back in';
+  });
+  function toggleDemo() {
+    if (core.demo) { core.demoStop(); core.clearAll(now()); }
+    else { core.demoStart_(now()); }
+  }
+  $('#demoBtn').addEventListener('click', toggleDemo);
+  $('#demoBtn2').addEventListener('click', () => { if (!core.demo) toggleDemo(); $('#top').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+
+  function syncControls() {
+    const d = core.demo;
+    $$('[data-lockable]').forEach(el => { el.disabled = d; });
+    $('#demoNote').hidden = !d;
+    if (d) Object.entries(sl).forEach(([k, el]) => { el.value = core.r[k]; });
+    Object.keys(sl).forEach(k => { $('#o_' + k).textContent = slOut[k](d ? core.r[k] : parseFloat(sl[k].value)); });
+  }
+
+  // ---------- gauges ----------
+  const GAUGES = [
+    { id: 'gOil', min: 20, max: 110, w: 70, a: 80, t: 95, val: r => r.oil, txt: r => r.oilOk ? r.oil.toFixed(1) + ' °C' : 'sensor fault', hi: true },
+    { id: 'gRise', min: 0, max: 80, w: 45, a: 55, t: 65, val: r => r.rise, txt: r => r.oilOk ? r.rise.toFixed(1) + ' K' : 'sensor fault', hi: true },
+    { id: 'gLevel', min: 0, max: 100, w: 40, a: 30, t: 15, val: r => r.level, txt: r => r.level.toFixed(0) + ' %', hi: false },
+    { id: 'gImb', min: 0, max: 8, w: 1, a: 2, t: 5, val: r => r.imb, txt: r => r.imb.toFixed(1) + ' %', hi: true },
+    { id: 'gLoad', min: 0, max: 1.6, w: 1, a: 1.1, t: 1.3, val: r => r.amps / Core.L.rated, txt: r => r.amps.toFixed(1) + ' A  (' + (r.amps / Core.L.rated * 100).toFixed(0) + '% of rating)', hi: true }
+  ];
+  const COL = { ok: 'rgba(55,224,123,.42)', w: 'rgba(255,210,63,.5)', a: 'rgba(255,140,43,.6)', t: 'rgba(255,77,94,.7)' };
+  GAUGES.forEach(G => {
+    const el = $('#' + G.id), track = $('.track', el), f = v => (v - G.min) / (G.max - G.min) * 100;
+    const stops = G.hi
+      ? [[0, f(G.w), COL.ok], [f(G.w), f(G.a), COL.w], [f(G.a), f(G.t), COL.a], [f(G.t), 100, COL.t]]
+      : [[0, f(G.t), COL.t], [f(G.t), f(G.a), COL.a], [f(G.a), f(G.w), COL.w], [f(G.w), 100, COL.ok]];
+    track.style.background = 'linear-gradient(90deg,' + stops.map(s => s[2] + ' ' + s[0] + '%,' + s[2] + ' ' + s[1] + '%').join(',') + ')';
+    const ticks = $('.ticks', el);
+    [G.w, G.a, G.t].forEach(v => {
+      const s = document.createElement('span'); s.style.left = f(v) + '%';
+      s.textContent = G.id === 'gLoad' ? (v * 100).toFixed(0) : String(v);
+      ticks.appendChild(s);
+    });
+  });
+  function drawGauges() {
+    GAUGES.forEach(G => {
+      const el = $('#' + G.id);
+      const v = Math.max(G.min, Math.min(G.max, G.val(core.r)));
+      $('.mark', el).style.left = ((v - G.min) / (G.max - G.min) * 100) + '%';
+      $('.val', el).textContent = G.txt(core.r);
+    });
+  }
+
+  // ---------- log ----------
+  let lastLog = 0;
+  const t0 = now();
+  function drawLog() {
+    if (core.log.length === lastLog) return;
+    const ul = $('#log');
+    for (let i = lastLog; i < core.log.length; i++) {
+      const e = core.log[i];
+      const li = document.createElement('li');
+      li.dataset.sev = e.sev;
+      const s = Math.floor((now() - t0) / 1000), mm = String(Math.floor(s / 60)).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
+      li.innerHTML = '<time></time><span class="tx"></span>';
+      $('time', li).textContent = mm + ':' + ss;
+      $('.tx', li).textContent = (e.demo ? 'DEMO ' : '') + e.text;
+      ul.insertBefore(li, ul.firstChild);
+      while (ul.children.length > 40) ul.removeChild(ul.lastChild);
+    }
+    lastLog = core.log.length;
+  }
+  function drawTele() {
+    $('#tele').textContent = JSON.stringify(core.telemetry(), null, 1).replace(/\n\s*/g, ' ').replace(/^\{ /, '{\n  ').replace(/, "(oilC|vR|fan|demo|cause)"/g, ',\n  "$1"').replace(/ \}$/, '\n}');
+  }
+
+  // ---------- UI refresh ----------
+  function refresh() { syncControls(); drawOled(); drawLeds(); drawHud(); drawGauges(); drawLog(); }
+  setInterval(refresh, 100);
+  setInterval(drawTele, 500);
+  refresh(); drawTele();
+
+  // ---------- reveal the illustrative chart once ----------
+  const chart = $('#loadChart');
+  if (chart && 'IntersectionObserver' in window && !reduce) {
+    chart.classList.add('pre');
+    new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { chart.classList.remove('pre'); chart.classList.add('draw'); ob.disconnect(); } }, { threshold: 0.4 }).observe(chart);
+  }
+})();
+
+</script>
+</body>
+</html>
